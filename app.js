@@ -1,41 +1,48 @@
-var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
+// dependencias
+var createError = require('http-errors'); // Maneja errores HTTP como 404, 500, etc.
+var express = require('express');         // Importa el framework Express
+var path = require('path');               // Maneja rutas de archivos y carpetas
+var cookieParser = require('cookie-parser'); // Permite leer las cookies
+var logger = require('morgan');           // Muestra en consola las peticiones HTTP
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
+// rutas del proyecto
+var indexRouter = require('./routes/index'); // Importa ruta principal "/"
+var usersRouter = require('./routes/users'); // Importa ruta "/users"
 
+// Crea la aplicación Express
 var app = express();
 
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'jade');
+// Configuración del motor de vistas
+app.set('views', path.join(__dirname, 'views')); // Indica la carpeta donde están las vistas
+app.set('view engine', 'ejs');                   // Usa EJS como motor de plantillas
 
-app.use(logger('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+// Middlewares (se ejecutan en cada petición)
+app.use(logger('dev'));                          // Muestra las peticiones en consola
+app.use(express.json());                         // Permite recibir datos en formato JSON
+app.use(express.urlencoded({ extended: false })); // Permite recibir datos de formularios
+app.use(cookieParser());                         // Permite acceder a las cookies
+app.use(express.static(path.join(__dirname, 'public'))); // Sirve archivos estáticos (CSS, JS, imágenes)
 
-app.use('/', indexRouter);
-app.use('/users', usersRouter);
+// Define las rutas principales
+app.use('/', indexRouter);                       // Activa rutas que comienzan con "/"
+app.use('/users', usersRouter);                  // Activa rutas que comienzan con "/users"
 
-// catch 404 and forward to error handler
+// Captura errores 404 (cuando no se encuentra la ruta)
 app.use(function(req, res, next) {
-  next(createError(404));
+  next(createError(404)); // Crea un error 404 y lo pasa al manejador
 });
 
-// error handler
+// Manejador de errores generales
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
+  // Guarda el mensaje de error
   res.locals.message = err.message;
+  // Muestra detalles solo en entorno de desarrollo
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
-  // render the error page
-  res.status(err.status || 500);
-  res.render('error');
+  // Muestra la página de error
+  res.status(err.status || 500); // Código de estado 404 o 500
+  res.render('error'); // Renderiza la vista "error.ejs"
 });
 
+// Exporta la app para poder usarla en otros archivos (por ejemplo, en bin/www)
 module.exports = app;
