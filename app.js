@@ -6,12 +6,14 @@ var cookieParser = require('cookie-parser'); // Permite leer las cookies
 var logger = require('morgan');           // Muestra en consola las peticiones HTTP
 
 // rutas del proyecto
-var indexRouter = require('./routes/index'); // Importa ruta principal "/"
-var usersRouter = require('./routes/users'); // Importa ruta "/users"
+var temasRouter = require('./routes/temasRoutes'); // Importa ruta principal "/"
+var enlaceRouter = require('./routes/enlaceRoutes'); // Importa ruta "/enlace"
 
 // Crea la aplicación Express
 var app = express();
 
+const methodOverride = require('method-override');
+app.use(methodOverride('_method'));
 // Configuración del motor de vistas
 app.set('views', path.join(__dirname, 'views')); // Indica la carpeta donde están las vistas
 app.set('view engine', 'ejs');                   // Usa EJS como motor de plantillas
@@ -24,8 +26,10 @@ app.use(cookieParser());                         // Permite acceder a las cookie
 app.use(express.static(path.join(__dirname, 'public'))); // Sirve archivos estáticos (CSS, JS, imágenes)
 
 // Define las rutas principales
-app.use('/', indexRouter);                       // Activa rutas que comienzan con "/"
-app.use('/users', usersRouter);                  // Activa rutas que comienzan con "/users"
+app.use('/temas', temasRouter);                       // Activa rutas que comienzan con "/temas"
+app.use('/enlaces', enlaceRouter);                  // Activa rutas que comienzan con "/users"
+
+app.get('/', (req, res) => res.redirect('/temas'));
 
 // Captura errores 404 (cuando no se encuentra la ruta)
 app.use(function(req, res, next) {
