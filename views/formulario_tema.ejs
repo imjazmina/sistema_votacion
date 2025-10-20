@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title><%= tema ? 'Editar tema' : 'Nuevo tema' %></title>
+</head>
+<body>
+  <h1><%= tema ? 'Editar tema' : 'Crear un nuevo tema' %></h1>
+
+  <form 
+    action="<%= tema ? '/temas/' + tema.id + '?_method=PUT' : '/temas' %>" 
+    method="POST">
+
+    <label>Título:</label><br>
+    <input 
+      type="text" 
+      name="titulo" 
+      value="<%= tema ? tema.titulo : '' %>" 
+      required><br><br>
+
+    <label>Descripción:</label><br>
+    <textarea name="descripcion"><%= tema ? tema.descripcion : '' %></textarea><br><br>
+
+    <%- include('partials/enlaces_form', { enlaces: tema ? tema.enlaces : [] }) %>
+
+    <button type="submit"><%= tema ? 'Actualizar' : 'Guardar' %></button>
+  </form>
+
+
+  <a href="/temas">Volver</a>
+</body>
+</html>
