@@ -23,7 +23,7 @@
       font-family: 'Open Sans', sans-serif;
   }
   .table-wrapper {
-      width: 900px;
+      width: 1000px;
       margin: 30px auto;
       background: #fff;
       padding: 20px;
@@ -56,9 +56,9 @@
       margin: 0 5px;
       min-width: 24px;
   }
-
   table.table td i { font-size: 20px; }
   .link-url a { color: #007BFF; text-decoration: none; }
+  .link-url a:hover { text-decoration: underline; }
 </style>
 </head>
 
@@ -83,48 +83,59 @@
           <tr>
             <th>Título</th>
             <th>Descripción</th>
-            <th>Enlace</th>
+            <th>Enlaces asociados</th>
             <th>Votos</th>
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           <% if (temas.length > 0) { %>
-            <% temas.forEach(t => { %>
+            <% temas.forEach((tema) => { %>
               <tr>
-                <td><%= t.titulo %></td>
-                <td><%= t.descripcion %></td>
+                <td><%= tema.titulo %></td>
+                <td><%= tema.descripcion %></td>
+
+                <!-- 👇 Enlaces asociados -->
                 <td class="link-url">
-                  <% if (t.url) { %>
-                    <a href="<%= t.url %>" target="_blank">Ver enlace</a>
+                  <% if (tema.enlaces && tema.enlaces.length > 0) { %>
+                    <ul class="list-unstyled">
+                      <% tema.enlaces.forEach((enlace) => { %>
+                        <li>
+                          <a href="<%= enlace.url %>" target="_blank">
+                            <%= enlace.descripcion || enlace.url %>
+                          </a>
+                        </li>
+                      <% }); %>
+                    </ul>
                   <% } else { %>
-                    Sin enlace
+                    <span class="text-muted">Sin enlaces</span>
                   <% } %>
                 </td>
-                <td><%= t.votos %></td>
+
+                <td><%= tema.votos %></td>
+
                 <td>
+                  <!-- Votar -->
+                  <form action="/temas/<%= tema.id %>/votar" method="POST" style="display:inline">
+                    <button class="btn btn-link votar" title="Votar" data-toggle="tooltip">
+                      <i class="material-icons">&#xE8DC;</i>
+                    </button>
+                  </form>
 
-                    <!-- Votar -->
-                    <form action="/temas/<%= t.id %>/votar" method="POST" style="display:inline">
-                      <button class="btn btn-link votar" title="Votar" data-toggle="tooltip">
-                        <i class="material-icons">&#xE8DC;</i>
-                      </button>
-                    </form>
+                  <!-- Editar -->
+                  <a href="/temas/<%= tema.id %>/editar" class="btn btn-link edit" title="Editar" data-toggle="tooltip" style="display:inline">
+                    <i class="material-icons">&#xE254;</i>
+                  </a>
 
-                    <!-- Editar -->
-                    <a href="/temas/<%= t.id %>/editar" class="btn btn-link edit" title="Editar" data-toggle="tooltip" style="display:inline">
-                      <i class="material-icons">&#xE254;</i>
-                    </a>
-
-                    <!-- Eliminar -->
-                    <form action="/temas/<%= t.id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('¿Seguro que deseas eliminar este tema?')">
-                      <button class="btn btn-link delete" title="Eliminar" data-toggle="tooltip">
-                        <i class="material-icons">&#xE872;</i>
-                      </button>
-                    </form>
-                  </td>
+                  <!-- Eliminar -->
+                  <form action="/temas/<%= tema.id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('¿Seguro que deseas eliminar este tema?')">
+                    <button class="btn btn-link delete" title="Eliminar" data-toggle="tooltip">
+                      <i class="material-icons">&#xE872;</i>
+                    </button>
+                  </form>
+                </td>
               </tr>
-            <% }) %>
+            <% }); %>
           <% } else { %>
             <tr><td colspan="5" class="text-center">No hay temas registrados.</td></tr>
           <% } %>

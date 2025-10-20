@@ -1,82 +1,108 @@
-const temaModel = require("../models/temasModel");
+const temasModel = require('../models/temasModel');
+const enlacesModel = require('../models/enlaceModel');
 
-// mostrar todos los temas
+// Listar todos los temas con sus enlaces asociados
 async function listarTemas(req, res) {
   try {
-    const temas = await temaModel.obtenerTemas();
-    res.render('temas', { temas }); // vista ejs: views/temas/lista.ejs
-  } catch (error) {
-    res.status(500).send('Error al obtener los temas: ' + error.message);
+    const temas = await temasModel.obtenerTodosLosTemas();
+
+    // 🔹 Agregar los enlaces de cada tema
+    for (const tema of temas) {
+      const enlaces = await enlacesModel.obtenerEnlacesPorTema(tema.id);
+      tema.enlaces = enlaces; // se adjunta la lista de enlaces al tema
+    }
+
+    res.render('temas', { temas });
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al listar temas', error: err });
   }
 }
 
-// mostrar formulario para que??
+// Mostrar formulario de nuevo tema
 function mostrarFormulario(req, res) {
-  res.render('formulario_tema', { tema: null });
-};
+  res.render('form_tema', { tema: null });
+}
 
-// crear tema
+// Crear un tema
 async function crearTema(req, res) {
   try {
     const { titulo, descripcion } = req.body;
-    await temaModel.crearTema(titulo, descripcion);
-    res.redirect('/temas'); // vista ejs: views/temas/lista.ejs
-  } catch (error) {
-    res.status(500).send('Error al crear el tema: ' + error.message);
-  }
-}
-
-// editar tema
-async function editarTema(req, res) {
-  try {
-    const { id } = req.params;
-    const { titulo, descripcion } = req.body;
-    await temaModel.actualizarTema(id, titulo, descripcion);
+    await temasModel.crearTema(titulo, descripcion);
     res.redirect('/temas');
-  } catch (error) {
-    res.status(500).send('Error al editar el tema: ' + error.message);
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al crear tema', error: err });
   }
 }
 
-// eliminar tema
-async function eliminarTema(req, res) {
-  try {
-    const { id } = req.params;
-    await temaModel.borrarTema(id);
-    res.redirect('/temas');
-  } catch (error) {
-    res.status(500).send('Error al eliminar el tema: ' + error.message);
-  }
-}
-
-// votar tema
-async function votarTema(req, res) {
-  try {
-    const { id } = req.params;
-    await temaModel.votarTema(id);
-    res.redirect('/temas');
-  } catch (error) {
-    res.status(500).send('Error al votar por el tema: ' + error.message);
-  }
-}
-
+// Mostrar formulario de edición
 async function obtenerTemaPorId(req, res) {
   try {
-    const { id } = req.params;
-    const tema = await temaModel.obtenerTemaPorId(id);
-    res.render('formulario_tema', { tema });
-  } catch (error) {
-    res.status(500).send('Error al obtener el tema: ' + error.message);
+    const tema = await temasModel.obtenerTemaPorId(req.params.id);
+    if (!tema) return res.render('error', { mensaje: 'Tema no encontrado' });
+
+    // 🔹 Obtener también los enlaces del tema
+    const enlaces = await enlacesModel.obtenerEnlacesPorTemaId(req.params.id);
+    tema.enlaces = enlaces;
+
+    res.render('form_tema', { tema });
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al obtener tema', error: err });
   }
 }
 
+// Editar tema
+async function editarTema(req, res) {
+  try {
+    const { titulo, descripcion } = req.body;
+    await temasModel.editarTema(req.params.id, titulo, descripcion);
+    res.redirect('/temas');
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al editar tema', error: err });
+  }
+}
+
+// Eliminar tema
+async function eliminarTema(req, res) {
+  try {
+    await temasModel.eliminarTema(req.params.id);
+    res.redirect('/temas');
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al eliminar tema', error: err });
+  }
+}
+
+// Mostrar detalle de un tema con sus enlaces
+async function detalleTema(req, res) {
+  try {
+    const tema = await temasModel.obtenerTemaPorId(req.params.id);
+    if (!tema) return res.render('error', { mensaje: 'Tema no encontrado' });
+
+    const enlaces = await enlacesModel.obtenerEnlacesPorTemaId(req.params.id);
+    tema.enlaces = enlaces;
+
+    res.render('detalle_tema', { tema });
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al mostrar detalle', error: err });
+  }
+}
+
+// Votar por un tema
+async function votarTema(req, res) {
+  try {
+    await temasModel.votarTema(req.params.id);
+    res.redirect('/temas');
+  } catch (err) {
+    res.render('error', { mensaje: 'Error al votar por el tema', error: err });
+  }
+}
 
 module.exports = {
   listarTemas,
   mostrarFormulario,
   crearTema,
+  obtenerTemaPorId,
   editarTema,
   eliminarTema,
-  votarTema, 
-  obtenerTemaPorId
+  detalleTema,
+  votarTema,
 };

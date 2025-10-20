@@ -7,7 +7,7 @@ var logger = require('morgan');           // Muestra en consola las peticiones H
 
 // rutas del proyecto
 var temasRouter = require('./routes/temasRoutes'); // Importa ruta principal "/"
-var enlaceRouter = require('./routes/enlaceRoutes'); // Importa ruta "/enlace"
+var enlaceRouter = require('./routes/enlacesRoutes'); // Importa ruta "/enlace"
 
 // Crea la aplicación Express
 var app = express();

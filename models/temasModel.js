@@ -1,86 +1,89 @@
-const db = require("../database/db");
+const db = require('../database/db');
 
-// Crear tema
-async function crearTema(titulo, descripcion) {
+// Obtener todos los temas con cantidad de enlaces asociados
+function obtenerTodosLosTemas() {
   return new Promise((resolve, reject) => {
-    const query = 'INSERT INTO temas (titulo, descripcion) VALUES (?, ?)';
-    db.run(query, [titulo, descripcion], function (err) {
-      if (err) reject(err);
-      else resolve({ id: this.lastID, titulo, descripcion, votos: 0 });
-    });
-  });
-}
-
-// Obtener todos los temas
-async function obtenerTemas() {
-  return new Promise((resolve, reject) => {
-    db.all('SELECT * FROM temas', [], (err, rows) => {
+    const query = `
+      SELECT t.*, COUNT(e.id) AS cantidad_enlaces
+      FROM temas t
+      LEFT JOIN enlaces e ON t.id = e.tema_id
+      GROUP BY t.id
+      ORDER BY t.id DESC
+    `;
+    db.all(query, [], (err, rows) => {
       if (err) reject(err);
       else resolve(rows);
     });
   });
 }
 
-// Obtener tema por ID
-async function obtenerTemaPorId(id) {
+// Obtener un tema por ID con sus enlaces
+function obtenerTemaPorId(id) {
   return new Promise((resolve, reject) => {
-    db.get('SELECT * FROM temas WHERE id = ?', [id], (err, row) => {
+    const temaQuery = `SELECT * FROM temas WHERE id = ?`;
+    db.get(temaQuery, [id], (err, tema) => {
       if (err) reject(err);
-      else resolve(row);
-    });
-  });
-}
-
-// Actualizar tema
-async function actualizarTema(id, titulo, descripcion, enlaces = []) {
-  return new Promise((resolve, reject) => {
-    const query = 'UPDATE temas SET titulo = ?, descripcion = ? WHERE id = ?';
-    db.run(query, [titulo, descripcion, id], async function (err) {
-      if (err) return reject(err);
-
-      // Si hay enlaces nuevos o actualizados
-      for (const enlace of enlaces) {
-        if (enlace.id) {
-          // Enlace existente -> actualizar
-          await actualizarEnlace(enlace.id, enlace.titulo, enlace.url);
-        } else {
-          // Nuevo enlace -> crear
-          await crearEnlace(id, enlace.titulo, enlace.url);
-        }
+      else if (!tema) resolve(null);
+      else {
+        const enlacesQuery = `SELECT * FROM enlaces WHERE tema_id = ?`;
+        db.all(enlacesQuery, [id], (err, enlaces) => {
+          if (err) reject(err);
+          else resolve({ ...tema, enlaces });
+        });
       }
-
-      resolve({ message: "Tema actualizado correctamente" });
     });
   });
 }
 
-// Incrementar votos
-async function votarTema(id) {
+// Crear un nuevo tema
+function crearTema(titulo, descripcion) {
   return new Promise((resolve, reject) => {
-    const query = 'UPDATE temas SET votos = votos + 1 WHERE id = ?';
-    db.run(query, [id], function (err) {
+    const query = `INSERT INTO temas (titulo, descripcion) VALUES (?, ?)`;
+    db.run(query, [titulo, descripcion], function (err) {
       if (err) reject(err);
-      else resolve({ message: "Voto registrado" });
+      else resolve(this.lastID);
     });
   });
 }
 
-// Eliminar tema
-async function borrarTema(id) {
+// Editar un tema
+function editarTema(id, titulo, descripcion) {
   return new Promise((resolve, reject) => {
-    const query = 'DELETE FROM temas WHERE id = ?';
+    const query = `UPDATE temas SET titulo = ?, descripcion = ? WHERE id = ?`;
+    db.run(query, [titulo, descripcion, id], function (err) {
+      if (err) reject(err);
+      else resolve();
+    });
+  });
+}
+
+// Eliminar un tema
+function eliminarTema(id) {
+  return new Promise((resolve, reject) => {
+    const query = `DELETE FROM temas WHERE id = ?`;
     db.run(query, [id], function (err) {
       if (err) reject(err);
-      else resolve({ message: "Tema eliminado correctamente" });
+      else resolve();
+    });
+  });
+}
+
+// votar tema
+function votarTema(id) {
+  return new Promise((resolve, reject) => {
+    const query = `UPDATE temas SET votos = votos + 1 WHERE id = ?`;
+    db.run(query, [id], function (err) {
+      if (err) reject(err);
+      else resolve();
     });
   });
 }
 
 module.exports = {
-  crearTema,
-  obtenerTemas,
+  obtenerTodosLosTemas,
   obtenerTemaPorId,
-  actualizarTema,
-  votarTema,
-  borrarTema
+  crearTema,
+  editarTema,
+  eliminarTema,
+  votarTema // 👈 Agregado aquí
 };
