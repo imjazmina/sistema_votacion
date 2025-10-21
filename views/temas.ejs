@@ -128,11 +128,12 @@
                   </a>
 
                   <!-- Eliminar -->
-                  <form action="/temas/<%= tema.id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('¿Seguro que deseas eliminar este tema?')">
+                 <form action="/temas/<%= tema.id %>/eliminar?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('¿Seguro que deseas eliminar este tema?')">
                     <button class="btn btn-link delete" title="Eliminar" data-toggle="tooltip">
                       <i class="material-icons">&#xE872;</i>
                     </button>
                   </form>
+
                 </td>
               </tr>
             <% }); %>

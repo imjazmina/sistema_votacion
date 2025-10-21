@@ -1,32 +1,122 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title><%= tema ? 'Editar tema' : 'Nuevo tema' %></title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar Tema</title>
+
+<!-- Bootstrap y fuentes -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+<style>
+  body {
+    background: #F5F7FA;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .container {
+    max-width: 900px;
+    margin-top: 40px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  h2 { margin-bottom: 20px; }
+  hr { margin: 30px 0; }
+  .list-group-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  form.inline-form {
+    display: inline;
+  }
+  .btn + .btn { margin-left: 5px; }
+</style>
 </head>
+
 <body>
-  <h1><%= tema ? 'Editar tema' : 'Crear un nuevo tema' %></h1>
+  <div class="container">
+    <h2>Editar Tema</h2>
 
-  <form 
-    action="<%= tema ? '/temas/' + tema.id + '?_method=PUT' : '/temas' %>" 
-    method="POST">
+    <!-- 🟢 Formulario principal para editar el tema -->
+    <form action="/temas/<%= tema.id %>?_method=PUT" method="POST">
+      <div class="form-group">
+        <label for="titulo">Título</label>
+        <input type="text" class="form-control" id="titulo" name="titulo" value="<%= tema.titulo %>" required>
+      </div>
 
-    <label>Título:</label><br>
-    <input 
-      type="text" 
-      name="titulo" 
-      value="<%= tema ? tema.titulo : '' %>" 
-      required><br><br>
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="3" required><%= tema.descripcion %></textarea>
+      </div>
 
-    <label>Descripción:</label><br>
-    <textarea name="descripcion"><%= tema ? tema.descripcion : '' %></textarea><br><br>
+      <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+      <a href="/temas" class="btn btn-default">Volver</a>
+    </form>
 
-    <%- include('partials/enlaces_form', { enlaces: tema ? tema.enlaces : [] }) %>
+    <hr>
 
-    <button type="submit"><%= tema ? 'Actualizar' : 'Guardar' %></button>
-  </form>
+    <!-- 🔗 CRUD de enlaces asociados -->
+    <h3>Enlaces asociados</h3>
 
+    <!-- Lista de enlaces existentes -->
+    <ul class="list-group">
+      <% if (enlaces && enlaces.length > 0) { %>
+        <% enlaces.forEach(e => { %>
+          <li class="list-group-item">
+            <span>
+              <a href="<%= e.url %>" target="_blank"><%= e.descripcion || e.url %></a>
+            </span>
 
-  <a href="/temas">Volver</a>
+            <span>
+              <!-- Eliminar enlace -->
+              <form action="/enlaces/<%= e.id %>?_method=DELETE" method="POST" class="inline-form" onsubmit="return confirm('¿Eliminar este enlace?')">
+                <input type="hidden" name="tema_id" value="<%= tema.id %>">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  <i class="material-icons">delete</i>
+                </button>
+              </form>
+
+              <!-- Editar enlace -->
+              <form action="/enlaces/<%= e.id %>?_method=PUT" method="POST" class="inline-form">
+                <input type="hidden" name="tema_id" value="<%= tema.id %>">
+                <input type="url" name="url" value="<%= e.url %>" placeholder="Nueva URL" required>
+                <input type="text" name="descripcion" value="<%= e.descripcion %>" placeholder="Nueva descripción">
+                <button type="submit" class="btn btn-warning btn-sm">
+                  <i class="material-icons">edit</i>
+                </button>
+              </form>
+            </span>
+          </li>
+        <% }) %>
+      <% } else { %>
+        <li class="list-group-item text-muted">No hay enlaces asociados aún.</li>
+      <% } %>
+    </ul>
+
+    <hr>
+
+    <!-- 🟩 Agregar nuevo enlace -->
+    <h3>Agregar nuevo enlace</h3>
+    <form action="/enlaces" method="POST">
+      <input type="hidden" name="tema_id" value="<%= tema.id %>">
+
+      <div class="form-group">
+        <label for="url">URL</label>
+        <input type="url" class="form-control" id="url" name="url" placeholder="https://..." required>
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <input type="text" class="form-control" id="descripcion" name="descripcion" placeholder="Descripción del enlace">
+      </div>
+
+      <button type="submit" class="btn btn-success">Agregar Enlace</button>
+    </form>
+  </div>
 </body>
 </html>
