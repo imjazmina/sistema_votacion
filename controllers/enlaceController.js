@@ -9,8 +9,8 @@ async function crearEnlace(req, res) {
       return res.status(400).json({ error: 'Los campos tema_id y url son obligatorios.' });
     }
 
-    const nuevoEnlace = await enlaceModel.crearEnlace(tema_id, url, descripcion);
-    res.status(201).json(nuevoEnlace);
+    await enlaceModel.crearEnlace(tema_id, url, descripcion);
+    res.redirect(`/temas/${tema_id}/editar`);
   } catch (error) {
     console.error('Error al crear enlace:', error);
     res.status(500).json({ error: 'Error al crear el enlace.' });
@@ -33,34 +33,35 @@ async function obtenerEnlacesPorTema(req, res) {
 async function actualizarEnlace(req, res) {
   try {
     const { id } = req.params;
-    const { url, descripcion } = req.body;
+    const { url, descripcion, tema_id } = req.body;
 
     await enlaceModel.actualizarEnlace(id, url, descripcion);
-    res.status(200).json({ message: 'Enlace actualizado correctamente' });
+    res.redirect(`/temas/${tema_id}`);
   } catch (error) {
     console.error('Error al actualizar enlace:', error);
     res.status(500).json({ error: 'Error al actualizar el enlace.' });
   }
 }
 
-// Eliminar un enlace
 async function eliminarEnlace(req, res) {
   try {
     const { id } = req.params;
+    const { tema_id } = req.body; // ✅ obtén el tema_id del input hidden
     await enlaceModel.eliminarEnlace(id);
-    res.status(200).json({ message: 'Enlace eliminado correctamente' });
+    res.redirect(`/temas/${tema_id}/editar`); // ✅ redirige de nuevo a la edición del tema
   } catch (error) {
     console.error('Error al eliminar enlace:', error);
     res.status(500).json({ error: 'Error al eliminar el enlace.' });
   }
 }
 
-// ✅ Votar un enlace
+
+// Votar un enlace
 async function votarEnlace(req, res) {
   try {
     const { id } = req.params;
     await enlaceModel.votarEnlace(id);
-    res.status(200).json({ message: 'Voto registrado correctamente' });
+    res.redirect(`/temas/${tema_id}`);
   } catch (error) {
     console.error('Error al votar enlace:', error);
     res.status(500).json({ error: 'Error al votar el enlace.' });

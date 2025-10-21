@@ -20,7 +20,10 @@ async function listarTemas(req, res) {
 
 // Mostrar formulario de nuevo tema
 function mostrarFormulario(req, res) {
-  res.render('form_tema', { tema: null });
+res.render("formulario_tema", {
+    tema: {},
+    enlaces: [], 
+  });
 }
 
 // Crear un tema
@@ -40,11 +43,11 @@ async function obtenerTemaPorId(req, res) {
     const tema = await temasModel.obtenerTemaPorId(req.params.id);
     if (!tema) return res.render('error', { mensaje: 'Tema no encontrado' });
 
-    // 🔹 Obtener también los enlaces del tema
-    const enlaces = await enlacesModel.obtenerEnlacesPorTemaId(req.params.id);
+    // Obtener también los enlaces del tema
+    const enlaces = await enlacesModel.obtenerEnlacesPorTema(req.params.id);
     tema.enlaces = enlaces;
 
-    res.render('form_tema', { tema });
+    res.render('formulario_tema', { tema, enlaces });
   } catch (err) {
     res.render('error', { mensaje: 'Error al obtener tema', error: err });
   }
@@ -77,10 +80,10 @@ async function detalleTema(req, res) {
     const tema = await temasModel.obtenerTemaPorId(req.params.id);
     if (!tema) return res.render('error', { mensaje: 'Tema no encontrado' });
 
-    const enlaces = await enlacesModel.obtenerEnlacesPorTemaId(req.params.id);
+    const enlaces = await enlacesModel.obtenerEnlacesPorTema  (req.params.id);
     tema.enlaces = enlaces;
 
-    res.render('detalle_tema', { tema });
+    res.redirect('/temas');
   } catch (err) {
     res.render('error', { mensaje: 'Error al mostrar detalle', error: err });
   }
