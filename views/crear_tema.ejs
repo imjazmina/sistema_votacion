@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Nuevo Tema</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+  <div class="container mt-4">
+    <h2 class="text-center mb-4">Crear nuevo tema</h2>
+
+    <form action="/temas" method="POST" class="well">
+      <div class="form-group">
+        <label for="titulo">Título</label>
+        <input type="text" name="titulo" id="titulo" class="form-control" placeholder="Título del tema" required>
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <textarea name="descripcion" id="descripcion" class="form-control" placeholder="Breve descripción..." required></textarea>
+      </div>
+
+      <div class="text-center">
+        <button type="submit" class="btn btn-success">Guardar Tema</button>
+        <a href="/temas" class="btn btn-default">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

@@ -49,8 +49,14 @@ async function votarEnlace(id) {
   return new Promise((resolve, reject) => {
     const query = `UPDATE enlaces SET votos = votos + 1 WHERE id = ?`;
     db.run(query, [id], function (err) {
-      if (err) reject(err);
-      else resolve({ message: 'Voto registrado correctamente' });
+      if (err) {
+        console.error('❌ Error en votarEnlace:', err.message);
+        reject(err);
+      } else if (this.changes === 0) {
+        reject(new Error('No se encontró el enlace con ese ID.'));
+      } else {
+        resolve({ message: 'Voto registrado correctamente', id });
+      }
     });
   });
 }

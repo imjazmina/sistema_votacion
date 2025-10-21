@@ -5,21 +5,18 @@ const temaController = require('../controllers/temasController');
 // Listar temas
 router.get('/', temaController.listarTemas);
 
-// Nuevo tema
-router.get('/nuevo', temaController.mostrarFormulario);
+// Crear tema
+router.get('/nuevo', temaController.mostrarFormularioCrear);
 router.post('/', temaController.crearTema);
 
 // Editar tema
-router.get('/:id/editar', temaController.obtenerTemaPorId);
+router.get('/:id/editar', temaController.mostrarFormularioEditar);
 router.put('/:id', temaController.editarTema);
-
-// Ver detalle (con enlaces)
-router.get('/:id', temaController.detalleTema);
 
 // Eliminar tema
 router.delete('/:id/eliminar', temaController.eliminarTema);
-// Votar por un tema
-router.post('/:id/votar', temaController.votarTema);
 
+// Votar tema
+router.post('/:id/votar', temaController.votarTema);
 
 module.exports = router;

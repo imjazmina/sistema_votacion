@@ -60,8 +60,9 @@ async function eliminarEnlace(req, res) {
 async function votarEnlace(req, res) {
   try {
     const { id } = req.params;
+    const { tema_id } = req.body;
     await enlaceModel.votarEnlace(id);
-    res.redirect(`/temas/${tema_id}`);
+    res.redirect(`/temas/${tema_id}/editar`);
   } catch (error) {
     console.error('Error al votar enlace:', error);
     res.status(500).json({ error: 'Error al votar el enlace.' });

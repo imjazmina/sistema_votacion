@@ -72,6 +72,15 @@
               <a href="<%= e.url %>" target="_blank"><%= e.descripcion || e.url %></a>
             </span>
 
+             <!-- Votar enlace -->
+            <form action="/enlaces/<%= e.id %>/votar" method="POST" class="inline-form">
+              <input type="hidden" name="tema_id" value="<%= tema.id %>">
+              <button type="submit" class="btn btn-link" title="Votar enlace">
+                <i class="material-icons">&#xE8DC;</i>
+                <%= e.votos %> <!-- mostrar cantidad de votos -->
+              </button>
+            </form>
+
             <span>
               <!-- Eliminar enlace -->
               <form action="/enlaces/<%= e.id %>?_method=DELETE" method="POST" class="inline-form" onsubmit="return confirm('¿Eliminar este enlace?')">

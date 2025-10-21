@@ -6,6 +6,6 @@ router.get('/:tema_id', enlaceController.obtenerEnlacesPorTema);
 router.post('/', enlaceController.crearEnlace);
 router.put('/:id', enlaceController.actualizarEnlace);
 router.delete('/:id', enlaceController.eliminarEnlace);
-router.post('/:tema_id/votar', enlaceController.votarEnlace);
+router.post('/:id/votar', enlaceController.votarEnlace);
 
 module.exports = router;
