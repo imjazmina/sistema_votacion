@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
+    "start": "node ./bin/www",
+    "dev": "nodemon --watch app.js --watch routes --watch controllers --watch models --watch views --exec node ./bin/www"
   },
   "dependencies": {
     "body-parser": "^2.2.0",

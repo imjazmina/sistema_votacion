@@ -1,6 +1,25 @@
 # Dependencias de Node
 /node_modules
 
+# Archivos de base de datos SQLite
+*.sqlite
+*.sqlite3
+*.db
+*.db3
+
+# Archivos temporales o de bloqueo que genera SQLite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Archivos de respaldo
+*.bak
+*.backup
+
+# Directorios de entornos o datos locales
+/data/
+
+
 # enviroments
 .env
 .env.*

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar Tema</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Varela+Round|Open+Sans">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+<style>
+  body {
+    color: #404E67;
+    background: #F5F7FA;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .form-wrapper {
+    width: 900px;
+    margin: 30px auto;
+    background: #fff;
+    padding: 30px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.05);
+    border-radius: 8px;
+  }
+  .form-title {
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e9e9e9;
+  }
+  .form-title h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #333;
+  }
+  .btn {
+    border-radius: 30px;
+    font-weight: 600;
+  }
+  .btn-primary {
+    background-color: #337ab7;
+    border: none;
+  }
+  .btn-success {
+    background-color: #5cb85c;
+    border: none;
+  }
+  .btn-warning {
+    background-color: #f0ad4e;
+    border: none;
+  }
+  .btn-danger {
+    background-color: #d9534f;
+    border: none;
+  }
+  .btn-default {
+    background-color: #ccc;
+    color: #333;
+    border: none;
+  }
+  .list-group-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-color: #e9e9e9;
+  }
+  .list-group-item a {
+    color: #007BFF;
+    text-decoration: none;
+  }
+  .list-group-item a:hover {
+    text-decoration: underline;
+  }
+  .votos {
+    margin-left: 5px;
+    font-weight: bold;
+    color: #333;
+  }
+  hr {
+    border-color: #e9e9e9;
+  }
+</style>
+</head>
+
+<body>
+  <div class="form-wrapper">
+    <div class="form-title">
+      <h2>Editar Tema</h2>
+    </div>
+
+    <!-- Formulario principal para editar el tema -->
+    <form action="/temas/<%= tema.id %>?_method=PUT" method="POST">
+      <div class="form-group">
+        <label for="titulo">Título</label>
+        <input type="text" class="form-control" id="titulo" name="titulo" value="<%= tema.titulo %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="3" required><%= tema.descripcion %></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+      <a href="/temas" class="btn btn-default">Volver</a>
+    </form>
+
+    <hr>
+    <h3>Enlaces asociados</h3>
+
+    <!-- Lista de enlaces existentes -->
+    <ul class="list-group">
+      <% if (enlaces && enlaces.length > 0) { %>
+        <% enlaces.forEach(e => { %>
+          <li class="list-group-item">
+            <span>
+              <a href="<%= e.url %>" target="_blank"><%= e.descripcion || e.url %></a>
+            </span>
+
+            <!-- 🟢 Botón para votar enlace -->
+            <button type="button"
+                    class="btn btn-link votar-enlace"
+                    data-id="<%= e.id %>"
+                    data-tema="<%= tema.id %>"
+                    title="Votar enlace">
+              <i class="material-icons" style="vertical-align: middle;">&#xE8DC;</i>
+            </button>
+            <span class="votos" data-id="<%= e.id %>"><%= e.votos %></span>
+
+            <span>
+              <!-- 🔴 Eliminar enlace -->
+              <form action="/enlaces/<%= e.id %>?_method=DELETE" method="POST" class="inline-form" onsubmit="return confirm('¿Eliminar este enlace?')">
+                <input type="hidden" name="tema_id" value="<%= tema.id %>">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  <i class="material-icons">delete</i>
+                </button>
+              </form>
+            </span>
+            <span>
+              <!-- 🟡 Editar enlace -->
+              <form action="/enlaces/<%= e.id %>?_method=PUT" method="POST" class="inline-form">
+                <input type="hidden" name="tema_id" value="<%= tema.id %>">
+                <input type="url" name="url" value="<%= e.url %>" placeholder="Nueva URL" required>
+                <input type="text" name="descripcion" value="<%= e.descripcion %>" placeholder="Nueva descripción">
+                <button type="submit" class="btn btn-warning btn-sm">
+                  <i class="material-icons">edit</i>
+                </button>
+              </form>
+            </span>
+          </li>
+        <% }) %>
+      <% } else { %>
+        <li class="list-group-item text-muted">No hay enlaces asociados aún.</li>
+      <% } %>
+    </ul>
+
+    <hr>
+
+    <!-- Agregar nuevo enlace -->
+    <h3>Agregar nuevo enlace</h3>
+    <form action="/enlaces" method="POST">
+      <input type="hidden" name="tema_id" value="<%= tema.id %>">
+
+      <div class="form-group">
+        <label for="url">URL</label>
+        <input type="url" class="form-control" id="url" name="url" placeholder="https://..." required>
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <input type="text" class="form-control" id="descripcion" name="descripcion" placeholder="Descripción del enlace">
+      </div>
+
+      <button type="submit" class="btn btn-success">Agregar Enlace</button>
+    </form>
+  </div>
+
+  <script>
+function ordenarEnlacesPorVotos() {
+  const lista = document.querySelector('.list-group');
+  const items = Array.from(lista.querySelectorAll('.list-group-item'));
+
+  items.sort((a, b) => {
+    const votosA = parseInt(a.querySelector('.votos').textContent) || 0;
+    const votosB = parseInt(b.querySelector('.votos').textContent) || 0;
+    return votosB - votosA; // orden descendente
+  });
+
+  items.forEach(item => lista.appendChild(item));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.votar-enlace').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const enlaceId = btn.dataset.id;
+      const temaId = btn.dataset.tema;
+
+      try {
+        const res = await fetch(`/enlaces/${enlaceId}/votar`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ tema_id: temaId })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          const votosSpan = document.querySelector(`.votos[data-id="${enlaceId}"]`);
+          if (votosSpan) votosSpan.textContent = data.votos;
+          ordenarEnlacesPorVotos();
+        }
+      } catch (err) {
+        console.error('Error al votar enlace:', err);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

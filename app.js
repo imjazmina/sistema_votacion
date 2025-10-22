@@ -5,9 +5,11 @@ var path = require('path');               // Maneja rutas de archivos y carpetas
 var cookieParser = require('cookie-parser'); // Permite leer las cookies
 var logger = require('morgan');           // Muestra en consola las peticiones HTTP
 
+const methodOverride = require('method-override');
+
 // rutas del proyecto
-var indexRouter = require('./routes/index'); // Importa ruta principal "/"
-var usersRouter = require('./routes/users'); // Importa ruta "/users"
+var temasRouter = require('./routes/temasRoutes'); // Importa ruta temas
+var enlaceRouter = require('./routes/enlacesRoutes'); // Importa ruta enlaces
 
 // Crea la aplicación Express
 var app = express();
@@ -17,6 +19,7 @@ app.set('views', path.join(__dirname, 'views')); // Indica la carpeta donde est�
 app.set('view engine', 'ejs');                   // Usa EJS como motor de plantillas
 
 // Middlewares (se ejecutan en cada petición)
+app.use(methodOverride('_method'));               // permite “simular” métodos como PUT o DELETE
 app.use(logger('dev'));                          // Muestra las peticiones en consola
 app.use(express.json());                         // Permite recibir datos en formato JSON
 app.use(express.urlencoded({ extended: false })); // Permite recibir datos de formularios
@@ -24,8 +27,10 @@ app.use(cookieParser());                         // Permite acceder a las cookie
 app.use(express.static(path.join(__dirname, 'public'))); // Sirve archivos estáticos (CSS, JS, imágenes)
 
 // Define las rutas principales
-app.use('/', indexRouter);                       // Activa rutas que comienzan con "/"
-app.use('/users', usersRouter);                  // Activa rutas que comienzan con "/users"
+app.use('/temas', temasRouter);                       // Activa rutas que comienzan con "/temas"
+app.use('/enlaces', enlaceRouter);                  // Activa rutas que comienzan con "/users"
+
+app.get('/', (req, res) => res.redirect('/temas'));
 
 // Captura errores 404 (cuando no se encuentra la ruta)
 app.use(function(req, res, next) {
