@@ -84,11 +84,22 @@ async function eliminarTema(req, res) {
 async function votarTema(req, res) {
   try {
     await temasModel.votarTema(req.params.id);
+
+    // Obtener votos actualizados del tema
+    const temaActualizado = await temasModel.obtenerTemaPorId(req.params.id);
+
+    // Si la petición es AJAX, devolver JSON
+    if (req.xhr || req.headers.accept.indexOf('json') > -1) {
+      return res.json({ success: true, votos: temaActualizado.votos });
+    }
+
+    // Si no es AJAX, redirigir normalmente
     res.redirect('/temas');
   } catch (err) {
-    res.render('error', { mensaje: 'Error al votar por el tema', error: err });
+    res.status(500).json({ success: false, error: err.message });
   }
 }
+
 
 module.exports = {
   listarTemas,

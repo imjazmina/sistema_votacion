@@ -36,7 +36,7 @@ async function actualizarEnlace(req, res) {
     const { url, descripcion, tema_id } = req.body;
 
     await enlaceModel.actualizarEnlace(id, url, descripcion);
-    res.redirect(`/temas/${tema_id}`);
+    res.redirect(`/temas/${tema_id}/editar`);
   } catch (error) {
     console.error('Error al actualizar enlace:', error);
     res.status(500).json({ error: 'Error al actualizar el enlace.' });
