@@ -24,7 +24,20 @@ function mostrarFormularioCrear(req, res) {
 async function crearTema(req, res) {
   try {
     const { titulo, descripcion } = req.body;
-    await temasModel.crearTema(titulo, descripcion);
+
+    // Crear tema
+    const temaId = await temasModel.crearTema(titulo, descripcion);
+
+    // Guardar los enlaces si se enviaron
+    const enlaces = Array.isArray(req.body.urls) ? req.body.urls : [req.body.urls];
+    const descripciones = Array.isArray(req.body.descripciones) ? req.body.descripciones : [req.body.descripciones];
+
+    for (let i = 0; i < enlaces.length; i++) {
+      if (enlaces[i] && descripciones[i]) {
+        await enlacesModel.crearEnlace(temaId, enlaces[i], descripciones[i]);
+      }
+    }
+
     res.redirect('/temas');
   } catch (err) {
     res.render('error', { mensaje: 'Error al crear tema', error: err });
