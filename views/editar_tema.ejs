@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editar Tema</title>
-
-<!-- Bootstrap y fuentes -->
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
@@ -42,7 +40,7 @@
   <div class="container">
     <h2>Editar Tema</h2>
 
-    <!-- 🟢 Formulario principal para editar el tema -->
+    <!-- Formulario principal para editar el tema -->
     <form action="/temas/<%= tema.id %>?_method=PUT" method="POST">
       <div class="form-group">
         <label for="titulo">Título</label>
@@ -59,8 +57,6 @@
     </form>
 
     <hr>
-
-    <!-- 🔗 CRUD de enlaces asociados -->
     <h3>Enlaces asociados</h3>
 
     <!-- Lista de enlaces existentes -->
@@ -72,17 +68,20 @@
               <a href="<%= e.url %>" target="_blank"><%= e.descripcion || e.url %></a>
             </span>
 
-             <!-- Votar enlace -->
-            <form action="/enlaces/<%= e.id %>/votar" method="POST" class="inline-form">
-              <input type="hidden" name="tema_id" value="<%= tema.id %>">
-              <button type="submit" class="btn btn-link" title="Votar enlace">
-                <i class="material-icons">&#xE8DC;</i>
-                <%= e.votos %> <!-- mostrar cantidad de votos -->
-              </button>
-            </form>
+            <!-- 🟢 Botón para votar enlace -->
+            <button type="button"
+                    class="btn btn-link votar-enlace"
+                    data-id="<%= e.id %>"
+                    data-tema="<%= tema.id %>"
+                    title="Votar enlace">
+              <i class="material-icons" style="vertical-align: middle;">&#xE8DC;</i>
+            </button>
+             <span class="votos" data-id="<%= e.id %>" style="margin-left: 4px; font-weight: bold; color: #333;">
+                <%= e.votos %>
+              </span>
 
             <span>
-              <!-- Eliminar enlace -->
+              <!-- 🔴 Eliminar enlace -->
               <form action="/enlaces/<%= e.id %>?_method=DELETE" method="POST" class="inline-form" onsubmit="return confirm('¿Eliminar este enlace?')">
                 <input type="hidden" name="tema_id" value="<%= tema.id %>">
                 <button type="submit" class="btn btn-danger btn-sm">
@@ -90,7 +89,7 @@
                 </button>
               </form>
 
-              <!-- Editar enlace -->
+              <!-- 🟡 Editar enlace -->
               <form action="/enlaces/<%= e.id %>?_method=PUT" method="POST" class="inline-form">
                 <input type="hidden" name="tema_id" value="<%= tema.id %>">
                 <input type="url" name="url" value="<%= e.url %>" placeholder="Nueva URL" required>
@@ -109,7 +108,7 @@
 
     <hr>
 
-    <!-- 🟩 Agregar nuevo enlace -->
+    <!-- Agregar nuevo enlace -->
     <h3>Agregar nuevo enlace</h3>
     <form action="/enlaces" method="POST">
       <input type="hidden" name="tema_id" value="<%= tema.id %>">
@@ -127,5 +126,47 @@
       <button type="submit" class="btn btn-success">Agregar Enlace</button>
     </form>
   </div>
+  <script>
+function ordenarEnlacesPorVotos() {
+  const lista = document.querySelector('.list-group');
+  const items = Array.from(lista.querySelectorAll('.list-group-item'));
+
+  items.sort((a, b) => {
+    const votosA = parseInt(a.querySelector('.votos').textContent) || 0;
+    const votosB = parseInt(b.querySelector('.votos').textContent) || 0;
+    return votosB - votosA; // orden descendente
+  });
+
+  items.forEach(item => lista.appendChild(item));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.votar-enlace').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const enlaceId = btn.dataset.id;
+      const temaId = btn.dataset.tema;
+
+      try {
+        const res = await fetch(`/enlaces/${enlaceId}/votar`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ tema_id: temaId })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          const votosSpan = document.querySelector(`.votos[data-id="${enlaceId}"]`);
+          if (votosSpan) votosSpan.textContent = data.votos;
+
+          ordenarEnlacesPorVotos(); // ✅ ahora sí reordena
+        }
+      } catch (err) {
+        console.error('Error al votar enlace:', err);
+      }
+    });
+  });
+});
+</script>
 </body>
 </html>

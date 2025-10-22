@@ -61,11 +61,23 @@ async function votarEnlace(req, res) {
   try {
     const { id } = req.params;
     const { tema_id } = req.body;
+
+    // Incrementar votos
     await enlaceModel.votarEnlace(id);
+
+    // Obtener enlace actualizado
+    const enlaceActualizado = await enlaceModel.obtenerEnlacePorId(id);
+
+    // Si es una petición AJAX o JSON
+    if (req.xhr || req.headers.accept.indexOf('json') > -1) {
+      return res.json({ success: true, votos: enlaceActualizado.votos });
+    }
+
+    // Si no es AJAX, redirigir
     res.redirect(`/temas/${tema_id}/editar`);
-  } catch (error) {
-    console.error('Error al votar enlace:', error);
-    res.status(500).json({ error: 'Error al votar el enlace.' });
+  } catch (err) {
+    console.error('❌ Error en votarEnlace:', err);
+    res.status(500).json({ success: false, error: err.message });
   }
 }
 

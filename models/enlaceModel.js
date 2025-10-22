@@ -50,7 +50,7 @@ async function votarEnlace(id) {
     const query = `UPDATE enlaces SET votos = votos + 1 WHERE id = ?`;
     db.run(query, [id], function (err) {
       if (err) {
-        console.error('❌ Error en votarEnlace:', err.message);
+        console.error(' Error en votarEnlace:', err.message);
         reject(err);
       } else if (this.changes === 0) {
         reject(new Error('No se encontró el enlace con ese ID.'));
@@ -61,9 +61,20 @@ async function votarEnlace(id) {
   });
 }
 
+async function obtenerEnlacePorId(id) {
+  return new Promise((resolve, reject) => {
+    const query = `SELECT * FROM enlaces WHERE id = ?`;
+    db.get(query, [id], (err, row) => {
+      if (err) reject(err);
+      else resolve(row);
+    });
+  });
+}
+
 module.exports = {
   crearEnlace,
   obtenerEnlacesPorTema,
+  obtenerEnlacePorId,
   actualizarEnlace,
   eliminarEnlace,
   votarEnlace,
