@@ -5,20 +5,21 @@ var path = require('path');               // Maneja rutas de archivos y carpetas
 var cookieParser = require('cookie-parser'); // Permite leer las cookies
 var logger = require('morgan');           // Muestra en consola las peticiones HTTP
 
+const methodOverride = require('method-override');
+
 // rutas del proyecto
-var temasRouter = require('./routes/temasRoutes'); // Importa ruta principal "/"
-var enlaceRouter = require('./routes/enlacesRoutes'); // Importa ruta "/enlace"
+var temasRouter = require('./routes/temasRoutes'); // Importa ruta temas
+var enlaceRouter = require('./routes/enlacesRoutes'); // Importa ruta enlaces
 
 // Crea la aplicación Express
 var app = express();
 
-const methodOverride = require('method-override');
-app.use(methodOverride('_method'));
 // Configuración del motor de vistas
 app.set('views', path.join(__dirname, 'views')); // Indica la carpeta donde están las vistas
 app.set('view engine', 'ejs');                   // Usa EJS como motor de plantillas
 
 // Middlewares (se ejecutan en cada petición)
+app.use(methodOverride('_method'));               // permite “simular” métodos como PUT o DELETE
 app.use(logger('dev'));                          // Muestra las peticiones en consola
 app.use(express.json());                         // Permite recibir datos en formato JSON
 app.use(express.urlencoded({ extended: false })); // Permite recibir datos de formularios

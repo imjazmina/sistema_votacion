@@ -91,7 +91,7 @@
                 <td><%= tema.titulo %></td>
                 <td><%= tema.descripcion %></td>
 
-                <!-- 👇 Enlaces asociados -->
+                <!--  Enlaces asociados -->
                 <td class="link-url">
                   <% if (tema.enlaces && tema.enlaces.length > 0) { %>
                     <ul class="list-unstyled">
@@ -172,13 +172,13 @@
     const tbody = document.querySelector('table tbody');
     const filas = Array.from(tbody.querySelectorAll('tr'));
 
-    const filasOrdenadas = filas.sort((a, b) => {
-      const votosA = parseInt(a.querySelector('td:nth-child(4)').textContent);
+    const filasOrdenadas = filas.sort((a, b) => {//Ordena las filas de la tabla
+      const votosA = parseInt(a.querySelector('td:nth-child(4)').textContent);//Busca la celda de la columna de votos
       const votosB = parseInt(b.querySelector('td:nth-child(4)').textContent);
-      return votosB - votosA; // mayor a menor
+      return votosB - votosA; // ordena mayor a menor
     });
 
-    filasOrdenadas.forEach(fila => tbody.appendChild(fila));
+    filasOrdenadas.forEach(fila => tbody.appendChild(fila));//vuelve a insertarlas en la tabla para mostrar los temas más votados arriba
   }
   </script>
 </body>

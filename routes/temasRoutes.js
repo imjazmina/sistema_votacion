@@ -1,9 +1,9 @@
 const express = require('express');
-const router = express.Router();
+const router = express.Router();//para modularizar las rutas
 const temaController = require('../controllers/temasController');
 
 // Listar temas
-router.get('/', temaController.listarTemas);
+router.get('/', temaController.listarTemas);//ejecuta la funcion listarTemas del controlador
 
 // Crear tema
 router.get('/nuevo', temaController.mostrarFormularioCrear);

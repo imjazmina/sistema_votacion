@@ -10,10 +10,10 @@ async function crearEnlace(req, res) {
     }
 
     await enlaceModel.crearEnlace(tema_id, url, descripcion);
-    res.redirect(`/temas/${tema_id}/editar`);
+    res.status(201).redirect(`/temas/${tema_id}/editar`);
   } catch (error) {
     console.error('Error al crear enlace:', error);
-    res.status(500).json({ error: 'Error al crear el enlace.' });
+    res.status(500).render('error', { mensaje: 'Error al crear tema', error: err });
   }
 }
 
@@ -25,7 +25,7 @@ async function obtenerEnlacesPorTema(req, res) {
     res.status(200).json(enlaces);
   } catch (error) {
     console.error('Error al obtener enlaces:', error);
-    res.status(500).json({ error: 'Error al obtener los enlaces.' });
+    res.status(500).render('error', { mensaje: 'Error al obtener enlace por tema', error: err });
   }
 }
 
@@ -36,22 +36,22 @@ async function actualizarEnlace(req, res) {
     const { url, descripcion, tema_id } = req.body;
 
     await enlaceModel.actualizarEnlace(id, url, descripcion);
-    res.redirect(`/temas/${tema_id}/editar`);
+    res.status(200).redirect(`/temas/${tema_id}/editar`);
   } catch (error) {
     console.error('Error al actualizar enlace:', error);
-    res.status(500).json({ error: 'Error al actualizar el enlace.' });
+    res.status(500).render('error', { mensaje: 'Error al eliminar tema', error: err });
   }
 }
 
 async function eliminarEnlace(req, res) {
   try {
     const { id } = req.params;
-    const { tema_id } = req.body; // ✅ obtén el tema_id del input hidden
+    const { tema_id } = req.body; // obtén el tema_id del input hidden
     await enlaceModel.eliminarEnlace(id);
-    res.redirect(`/temas/${tema_id}/editar`); // ✅ redirige de nuevo a la edición del tema
+    res.status(200).redirect(`/temas/${tema_id}/editar`); // redirige de nuevo a la edición del tema
   } catch (error) {
     console.error('Error al eliminar enlace:', error);
-    res.status(500).json({ error: 'Error al eliminar el enlace.' });
+    res.status(500).render('error', { mensaje: 'Error al eliminar enlace', error: err });
   }
 }
 
@@ -74,10 +74,9 @@ async function votarEnlace(req, res) {
     }
 
     // Si no es AJAX, redirigir
-    res.redirect(`/temas/${tema_id}/editar`);
+    res.status(200).redirect(`/temas/${tema_id}/editar`);
   } catch (err) {
-    console.error('❌ Error en votarEnlace:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).render('error', { mensaje: 'Error al votar al enlace', error: err });
   }
 }
 

@@ -1,7 +1,7 @@
 const db = require('../database/db');
 
 // Obtener todos los temas con cantidad de enlaces asociados
-function obtenerTodosLosTemas() {
+async function obtenerTodosLosTemas() {
   return new Promise((resolve, reject) => {
     const query = `
       SELECT t.*, COUNT(e.id) AS cantidad_enlaces
@@ -10,15 +10,15 @@ function obtenerTodosLosTemas() {
       GROUP BY t.id
       ORDER BY t.votos DESC
     `;
-    db.all(query, [], (err, rows) => {
-      if (err) reject(err);
-      else resolve(rows);
+    db.all(query, [], (err, rows) => { //El callback (err, rows) se ejecuta cuando la base de datos termina.
+      if (err) reject(err);//lanza el error
+      else resolve(rows);//devuelve los datos
     });
   });
 }
 
 // Obtener un tema por ID con sus enlaces
-function obtenerTemaPorId(id) {
+async function obtenerTemaPorId(id) {
   return new Promise((resolve, reject) => {
     const temaQuery = `SELECT * FROM temas WHERE id = ?`;
     db.get(temaQuery, [id], (err, tema) => {
@@ -36,10 +36,10 @@ function obtenerTemaPorId(id) {
 }
 
 // Crear un nuevo tema
-function crearTema(titulo, descripcion) {
+async function crearTema(titulo, descripcion) {
   return new Promise((resolve, reject) => {
     const query = `INSERT INTO temas (titulo, descripcion) VALUES (?, ?)`;
-    db.run(query, [titulo, descripcion], function (err) {
+    db.run(query, [titulo, descripcion], function (err) {//usa function para poder acceder a this.lastID
       if (err) reject(err);
       else resolve(this.lastID);
     });
@@ -47,7 +47,7 @@ function crearTema(titulo, descripcion) {
 }
 
 // Editar un tema
-function editarTema(id, titulo, descripcion) {
+async function editarTema(id, titulo, descripcion) {
   return new Promise((resolve, reject) => {
     const query = `UPDATE temas SET titulo = ?, descripcion = ? WHERE id = ?`;
     db.run(query, [titulo, descripcion, id], function (err) {
@@ -58,7 +58,7 @@ function editarTema(id, titulo, descripcion) {
 }
 
 // Eliminar un tema
-function eliminarTema(id) {
+async function eliminarTema(id) {
   return new Promise((resolve, reject) => {
     const query = `DELETE FROM temas WHERE id = ?`;
     db.run(query, [id], function (err) {
@@ -69,7 +69,7 @@ function eliminarTema(id) {
 }
 
 // votar tema
-function votarTema(id) {
+async function votarTema(id) {
   return new Promise((resolve, reject) => {
     const query = `UPDATE temas SET votos = votos + 1 WHERE id = ?`;
     db.run(query, [id], function (err) {
@@ -85,5 +85,5 @@ module.exports = {
   crearTema,
   editarTema,
   eliminarTema,
-  votarTema // 👈 Agregado aquí
+  votarTema 
 };
