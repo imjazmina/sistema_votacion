@@ -14,7 +14,7 @@ async function crearEnlace(temaId, url, descripcion) {
 // Obtener todos los enlaces de un tema específico
 async function obtenerEnlacesPorTema(temaId) {
   return new Promise((resolve, reject) => {
-    const query = `SELECT * FROM enlaces WHERE tema_id = ?`;
+    const query = `SELECT * FROM enlaces WHERE tema_id = ? ORDER BY votos DESC`;
     db.all(query, [temaId], (err, rows) => {
       if (err) reject(err);
       else resolve(rows);

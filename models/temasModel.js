@@ -8,7 +8,7 @@ function obtenerTodosLosTemas() {
       FROM temas t
       LEFT JOIN enlaces e ON t.id = e.tema_id
       GROUP BY t.id
-      ORDER BY t.id DESC
+      ORDER BY t.votos DESC
     `;
     db.all(query, [], (err, rows) => {
       if (err) reject(err);
